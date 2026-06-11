@@ -8,11 +8,12 @@ Malayalam / Kannada) for Indian healthcare workloads.
 > subscription. You then run the FastAPI app locally (or in a container) and
 > point it at the deployed endpoint via `.env`.
 
-[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2F%3CYOUR-GITHUB-USER%3E%2F%3CYOUR-REPO%3E%2Fmain%2Fazuredeploy.json)
+[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FDev-deepika%2Ffastapi-multilingual-stt-demo%2Fmain%2Fazuredeploy.json)
 
-> Replace `<YOUR-GITHUB-USER>/<YOUR-REPO>` in the button URL above after you push
-> this repo to GitHub. Until then, use the [scripts/deploy.ps1](scripts/deploy.ps1)
-> or [scripts/deploy.sh](scripts/deploy.sh) helper, or `az deployment` directly.
+> The button above deploys the Bicep/ARM template from this repo's `main` branch.
+> If you fork it, update the `Dev-deepika/fastapi-multilingual-stt-demo` path in the badge URL
+> to your own `<user>/<repo>`. Alternatively, use the [scripts/deploy.ps1](scripts/deploy.ps1) or
+> [scripts/deploy.sh](scripts/deploy.sh) helper, or `az deployment` directly.
 
 ---
 
