@@ -1,0 +1,115 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.38.33.27573",
+      "templateHash": "14337520230781857033"
+    }
+  },
+  "parameters": {
+    "namePrefix": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 15,
+      "metadata": {
+        "description": "Short prefix used to name resources. Lowercase letters/numbers, 3-15 chars."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "centralindia",
+      "allowedValues": [
+        "centralindia",
+        "southindia",
+        "eastus",
+        "eastus2",
+        "westus2",
+        "westeurope",
+        "northeurope",
+        "southeastasia",
+        "uaenorth",
+        "australiaeast"
+      ],
+      "metadata": {
+        "description": "Azure region for the Speech resource. Pick one close to your users for low latency."
+      }
+    },
+    "speechSku": {
+      "type": "string",
+      "defaultValue": "S0",
+      "allowedValues": [
+        "S0",
+        "F0"
+      ],
+      "metadata": {
+        "description": "Speech SKU. S0 = Standard (required for Fast Transcription API). F0 = Free (limited, no Fast Transcription)."
+      }
+    },
+    "disableLocalAuth": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Whether to disable local (key-based) auth. Set true for Entra-ID-only access via managed identity."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "workload": "multilingual-stt-demo",
+        "iac": "bicep"
+      },
+      "metadata": {
+        "description": "Resource tags applied to every deployed resource."
+      }
+    }
+  },
+  "variables": {
+    "uniqueSuffix": "[toLower(uniqueString(resourceGroup().id, parameters('namePrefix')))]",
+    "speechAccountName": "[toLower(format('{0}-speech-{1}', parameters('namePrefix'), substring(variables('uniqueSuffix'), 0, 5)))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.CognitiveServices/accounts",
+      "apiVersion": "2024-10-01",
+      "name": "[variables('speechAccountName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "SpeechServices",
+      "sku": {
+        "name": "[parameters('speechSku')]"
+      },
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "customSubDomainName": "[variables('speechAccountName')]",
+        "publicNetworkAccess": "Enabled",
+        "disableLocalAuth": "[parameters('disableLocalAuth')]"
+      }
+    }
+  ],
+  "outputs": {
+    "speechAccountName": {
+      "type": "string",
+      "value": "[variables('speechAccountName')]"
+    },
+    "speechEndpoint": {
+      "type": "string",
+      "value": "[format('https://{0}.cognitiveservices.azure.com', variables('speechAccountName'))]"
+    },
+    "speechResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.CognitiveServices/accounts', variables('speechAccountName'))]"
+    },
+    "speechRegion": {
+      "type": "string",
+      "value": "[parameters('location')]"
+    },
+    "speechSku": {
+      "type": "string",
+      "value": "[parameters('speechSku')]"
+    }
+  }
+}

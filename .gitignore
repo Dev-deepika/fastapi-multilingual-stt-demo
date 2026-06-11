@@ -1,0 +1,11 @@
+.env
+.env.bak
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+*.wav

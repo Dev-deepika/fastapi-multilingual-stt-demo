@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multilingual STT Demo</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131c2f;
+      --panel-2: #1a2440;
+      --text: #e6ecff;
+      --muted: #8fa2c7;
+      --accent: #5b8cff;
+      --accent-2: #7df2c1;
+      --danger: #ff6b6b;
+      --border: #243156;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #0b1220 0%, #111b35 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    header {
+      max-width: 920px;
+      margin: 0 auto 24px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    select, input[type="file"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+    label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+    .field { margin-bottom: 14px; }
+    .record-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--danger); display: inline-block;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .status { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+    audio { width: 100%; margin-top: 10px; filter: invert(0.9); }
+    .result {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 140px;
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .placeholder { color: var(--muted); font-style: italic; }
+    .meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta b { color: var(--accent-2); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+    .error { color: var(--danger); }
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--muted);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    footer { max-width: 920px; margin: 24px auto 0; color: var(--muted); font-size: 12px; text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Multilingual Speech-to-Text</h1>
+    <div class="subtitle">Powered by Azure AI Speech &middot; Hindi &middot; Tamil &middot; Telugu &middot; Malayalam &middot; Kannada</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="field">
+        <label for="lang">Preferred language (optional &mdash; leave on "Auto" for best multilingual accuracy)</label>
+        <select id="lang">
+          <option value="">Auto-detect (all Indian locales)</option>
+          <option value="hi-IN">Hindi (hi-IN)</option>
+          <option value="ta-IN">Tamil (ta-IN)</option>
+          <option value="te-IN">Telugu (te-IN)</option>
+          <option value="ml-IN">Malayalam (ml-IN)</option>
+          <option value="kn-IN">Kannada (kn-IN)</option>
+          <option value="en-IN">English India (en-IN)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Upload an audio file</h2>
+        <div class="field">
+          <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" />
+        </div>
+        <div class="row">
+          <button id="uploadBtn" disabled>Transcribe upload</button>
+        </div>
+        <div class="status" id="uploadStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Record from microphone</h2>
+        <div class="row">
+          <button id="recBtn">Start recording</button>
+          <button id="stopBtn" class="danger" disabled>Stop</button>
+          <button id="sendRecBtn" class="secondary" disabled>Transcribe recording</button>
+        </div>
+        <div class="status" id="recStatus">Click "Start recording" and allow microphone access.</div>
+        <audio id="recPlayback" controls hidden></audio>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Transcript</h2>
+      <div id="result" class="result placeholder">Your transcript will appear here.</div>
+      <div class="meta" id="meta" hidden></div>
+    </div>
+  </main>
+
+  <footer>
+    API: <a href="/docs" target="_blank">Swagger UI</a> &middot; <a href="/health" target="_blank">/health</a>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fileInput = $('file');
+    const uploadBtn = $('uploadBtn');
+    const uploadStatus = $('uploadStatus');
+    const recBtn = $('recBtn');
+    const stopBtn = $('stopBtn');
+    const sendRecBtn = $('sendRecBtn');
+    const recStatus = $('recStatus');
+    const recPlayback = $('recPlayback');
+    const resultEl = $('result');
+    const metaEl = $('meta');
+    const langSel = $('lang');
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedBlob = null;
+
+    fileInput.addEventListener('change', () => {
+      uploadBtn.disabled = !fileInput.files.length;
+      uploadStatus.textContent = fileInput.files.length
+        ? `Selected: ${fileInput.files[0].name} (${(fileInput.files[0].size/1024).toFixed(1)} KB)`
+        : '';
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!fileInput.files.length) return;
+      await transcribe(fileInput.files[0], uploadStatus, uploadBtn);
+    });
+
+    // --- recording ---
+    recBtn.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        // Prefer webm/opus (widely supported). Backend now accepts it.
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blobType = mediaRecorder.mimeType || 'audio/webm';
+          recordedBlob = new Blob(recordedChunks, { type: blobType });
+          recPlayback.src = URL.createObjectURL(recordedBlob);
+          recPlayback.hidden = false;
+          sendRecBtn.disabled = false;
+          recStatus.innerHTML = `Recorded ${(recordedBlob.size/1024).toFixed(1)} KB &middot; <span class="pill">${blobType}</span>`;
+        };
+        mediaRecorder.start();
+        recBtn.disabled = true;
+        stopBtn.disabled = false;
+        sendRecBtn.disabled = true;
+        recPlayback.hidden = true;
+        recStatus.innerHTML = '<span class="record-dot"></span> Recording... click Stop when done.';
+      } catch (err) {
+        recStatus.innerHTML = `<span class="error">Mic access failed: ${err.message}</span>`;
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+      recBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    sendRecBtn.addEventListener('click', async () => {
+      if (!recordedBlob) return;
+      const ext = (recordedBlob.type.includes('webm') ? 'webm'
+                : recordedBlob.type.includes('ogg') ? 'ogg'
+                : recordedBlob.type.includes('mp4') ? 'm4a'
+                : 'wav');
+      const file = new File([recordedBlob], `recording.${ext}`, { type: recordedBlob.type });
+      await transcribe(file, recStatus, sendRecBtn);
+    });
+
+    // --- shared transcribe ---
+    async function transcribe(file, statusEl, btn) {
+      const lang = langSel.value;
+      const fd = new FormData();
+      fd.append('audio', file);
+      if (lang) fd.append('preferred_language', lang);
+
+      btn.disabled = true;
+      statusEl.innerHTML = '<span class="spinner"></span> Sending to Azure Speech...';
+      resultEl.classList.add('placeholder');
+      resultEl.textContent = 'Transcribing...';
+      metaEl.hidden = true;
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch('/api/v1/transcribe', { method: 'POST', body: fd });
+        const elapsedMs = performance.now() - t0;
+        if (!res.ok) {
+          const errBody = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errBody}`);
+        }
+        const data = await res.json();
+        renderResult(data, elapsedMs);
+        statusEl.innerHTML = `<span style="color: var(--accent-2)">Done in ${elapsedMs.toFixed(0)} ms</span>`;
+      } catch (err) {
+        resultEl.classList.add('placeholder');
+        resultEl.innerHTML = `<span class="error">${escapeHtml(err.message)}</span>`;
+        statusEl.innerHTML = `<span class="error">Failed</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderResult(data, clientMs) {
+      const text = data.transcribed_text || '(empty transcript)';
+      resultEl.classList.remove('placeholder');
+      resultEl.textContent = text;
+
+      const pills = [];
+      if (data.identified_language) pills.push(`<span class="pill">lang: <b>${data.identified_language}</b></span>`);
+      if (data.average_confidence != null) pills.push(`<span class="pill">conf: <b>${(data.average_confidence*100).toFixed(1)}%</b></span>`);
+      if (data.duration_ms != null) pills.push(`<span class="pill">audio: <b>${(data.duration_ms/1000).toFixed(2)}s</b></span>`);
+      if (data.processing_time_seconds != null) pills.push(`<span class="pill">azure: <b>${data.processing_time_seconds.toFixed(2)}s</b></span>`);
+      pills.push(`<span class="pill">round-trip: <b>${(clientMs/1000).toFixed(2)}s</b></span>`);
+      if (data.locales_requested) pills.push(`<span class="pill">sent: ${data.locales_requested.join(', ')}</span>`);
+
+      metaEl.innerHTML = pills.join(' ');
+      metaEl.hidden = false;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+  </script>
+</body>
+</html>
